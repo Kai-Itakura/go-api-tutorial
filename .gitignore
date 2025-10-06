@@ -1,0 +1,45 @@
+# macOS
+.DS_Store
+
+# Air (live reload)
+tmp/
+.air/
+.air.toml.local
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Go build artifacts
+bin/
+dist/
+build/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Coverage / profiling
+coverage.*
+coverage.out
+profile.out
+cpu.out
+mem.out
+
+# Logs
+*.log
+
+# Editors/IDE
+.vscode/
+.idea/
+*.iml
+
+# Swap/backup files
+*~
+*.swp
+*.swo
+
