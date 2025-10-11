@@ -14,7 +14,7 @@ func NewTodoRepository(db *database.MySqlDB) domain.TodoRepository {
 }
 
 func (r *todoRepository) Create(todo *domain.Todo) error {
-	query := `INSERT INTO todos (title, description) VALUES (?, ?)`
+	query := "INSERT INTO todos (title, description) VALUES (?, ?)"
 	result, err := r.DB.Exec(query, todo.Title, todo.Description)
 	if err != nil {
 		return err
@@ -46,4 +46,12 @@ func (r *todoRepository) GetAll() ([]*domain.Todo, error) {
 	}
 
 	return todos, nil
+}
+
+func (r *todoRepository) Delete(id string) error {
+	query := "DELETE FROM todos WHERE id = ?"
+	if _, err := r.DB.Exec(query, id); err != nil {
+		return err
+	}
+	return nil
 }

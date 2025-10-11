@@ -13,10 +13,11 @@ type todoInput struct {
 type todoHandler struct {
 	createTodoUseCase  *use_case.CreateTodoUseCase
 	getAllTodosUseCase *use_case.GetAllTodosUseCase
+	DeleteTodoUseCase  *use_case.DeleteTodoUseCase
 }
 
-func NewTodoHandler(createTodoUseCase *use_case.CreateTodoUseCase, getAllTodosUseCase *use_case.GetAllTodosUseCase) *todoHandler {
-	return &todoHandler{createTodoUseCase, getAllTodosUseCase}
+func NewTodoHandler(createTodoUseCase *use_case.CreateTodoUseCase, getAllTodosUseCase *use_case.GetAllTodosUseCase, deleteTodoUseCase *use_case.DeleteTodoUseCase) *todoHandler {
+	return &todoHandler{createTodoUseCase, getAllTodosUseCase, deleteTodoUseCase}
 }
 
 func (t *todoHandler) SetupRoutes(app *fiber.App) {
@@ -24,6 +25,7 @@ func (t *todoHandler) SetupRoutes(app *fiber.App) {
 
 	todoGroup.Post("/", t.createTodo)
 	todoGroup.Get("/", t.getAllTodos)
+	todoGroup.Delete("/:id", t.deleteTodo)
 }
 
 func (t *todoHandler) createTodo(c *fiber.Ctx) error {
@@ -51,4 +53,13 @@ func (t *todoHandler) getAllTodos(c *fiber.Ctx) error {
 	}
 
 	return c.Status(fiber.StatusOK).JSON(todos)
+}
+
+func (t *todoHandler) deleteTodo(c *fiber.Ctx) error {
+	id := c.Params("id")
+	err := t.DeleteTodoUseCase.Exec(id)
+	if err != nil {
+		return err
+	}
+	return c.SendStatus(fiber.StatusOK)
 }

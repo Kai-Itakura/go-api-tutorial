@@ -12,6 +12,7 @@ func Module(app *fiber.App, db *database.MySqlDB) {
 	todoRepository := repository.NewTodoRepository(db)
 	createTodoUseCase := use_case.NewCreateTodoUseCase(todoRepository)
 	getAllTodosUseCase := use_case.NewGetAllTodosUseCase(todoRepository)
-	todoHandler := handler.NewTodoHandler(createTodoUseCase, getAllTodosUseCase)
+	deleteTodoUseCase := use_case.NewDeleteTodoUseCase(todoRepository)
+	todoHandler := handler.NewTodoHandler(createTodoUseCase, getAllTodosUseCase, deleteTodoUseCase)
 	todoHandler.SetupRoutes(app)
 }
