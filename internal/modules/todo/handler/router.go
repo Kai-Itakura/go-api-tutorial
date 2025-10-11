@@ -2,7 +2,7 @@ package handler
 
 import (
 	"github.com/gofiber/fiber/v2"
-	"github.com/kai-itakura/go-react-tutorial/internal/modules/todo/usecase"
+	"github.com/kai-itakura/go-react-tutorial/internal/modules/todo/use_case"
 )
 
 type todoInput struct {
@@ -11,17 +11,19 @@ type todoInput struct {
 }
 
 type todoHandler struct {
-	createTodoUsecase *usecase.CreateTodoUsecase
+	createTodoUseCase  *use_case.CreateTodoUseCase
+	getAllTodosUseCase *use_case.GetAllTodosUseCase
 }
 
-func NewTodoHandler(createTodoUsecase *usecase.CreateTodoUsecase) *todoHandler {
-	return &todoHandler{createTodoUsecase}
+func NewTodoHandler(createTodoUseCase *use_case.CreateTodoUseCase, getAllTodosUseCase *use_case.GetAllTodosUseCase) *todoHandler {
+	return &todoHandler{createTodoUseCase, getAllTodosUseCase}
 }
 
 func (t *todoHandler) SetupRoutes(app *fiber.App) {
 	todoGroup := app.Group("/todos")
 
 	todoGroup.Post("/", t.createTodo)
+	todoGroup.Get("/", t.getAllTodos)
 }
 
 func (t *todoHandler) createTodo(c *fiber.Ctx) error {
@@ -32,7 +34,7 @@ func (t *todoHandler) createTodo(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(err)
 	}
 
-	customErr := t.createTodoUsecase.Exec(input.Title, input.Description)
+	customErr := t.createTodoUseCase.Exec(input.Title, input.Description)
 	if customErr != nil {
 		return c.Status(customErr.Status).JSON(fiber.Map{
 			"error": customErr.Message,
@@ -40,4 +42,13 @@ func (t *todoHandler) createTodo(c *fiber.Ctx) error {
 	}
 
 	return c.SendStatus(201)
+}
+
+func (t *todoHandler) getAllTodos(c *fiber.Ctx) error {
+	todos, err := t.getAllTodosUseCase.Exec()
+	if err != nil {
+		return err
+	}
+
+	return c.Status(fiber.StatusOK).JSON(todos)
 }

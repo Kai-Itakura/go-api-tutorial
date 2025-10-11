@@ -7,9 +7,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/joho/godotenv"
 	"github.com/kai-itakura/go-react-tutorial/internal/database"
-	"github.com/kai-itakura/go-react-tutorial/internal/modules/todo/handler"
-	"github.com/kai-itakura/go-react-tutorial/internal/modules/todo/repository"
-	"github.com/kai-itakura/go-react-tutorial/internal/modules/todo/usecase"
+	"github.com/kai-itakura/go-react-tutorial/internal/modules/todo"
 )
 
 func main() {
@@ -28,14 +26,8 @@ func main() {
 	}
 	defer db.Close()
 
+	todo.Module(app, db)
+
 	PORT := os.Getenv("PORT")
-
-	// DI
-	todoRepository := repository.NewTodoRepository(db)
-	createTodoUsecase := usecase.NewCreateTodoUsecase(todoRepository)
-	todoHandler := handler.NewTodoHandler(createTodoUsecase)
-	// Todoルーターをセットアップ
-	todoHandler.SetupRoutes(app)
-
 	log.Fatal(app.Listen(":" + PORT))
 }

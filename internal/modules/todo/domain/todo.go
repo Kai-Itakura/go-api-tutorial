@@ -16,6 +16,8 @@ type Todo struct {
 
 type TodoRepository interface {
 	Create(todo *Todo) error
+	GetAll() ([]*Todo, error)
+	Delete(id string) error
 }
 
 func NewTodo(title, description string) (*Todo, error) {
