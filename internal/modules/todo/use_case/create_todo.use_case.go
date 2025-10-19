@@ -2,6 +2,7 @@ package use_case
 
 import (
 	"github.com/kai-itakura/go-react-tutorial/internal/modules/todo/domain"
+	"github.com/kai-itakura/go-react-tutorial/internal/modules/todo/use_case/dto"
 	custom_error "github.com/kai-itakura/go-react-tutorial/internal/shared/error"
 )
 
@@ -13,16 +14,11 @@ func NewCreateTodoUseCase(todoRepository domain.TodoRepository) *CreateTodoUseCa
 	return &CreateTodoUseCase{todoRepository}
 }
 
-func (u *CreateTodoUseCase) Exec(title, description string) *custom_error.DomainError {
-	todo, err := domain.NewTodo(title, description)
+func (u *CreateTodoUseCase) Exec(input *dto.CreateTodoDto) *custom_error.DomainError {
+	todo, err := domain.NewTodo(input.Title, input.Description)
 	if err != nil {
 		return custom_error.NewBadRequestError(err)
 	}
 
-	err = u.todoRepository.Create(todo)
-	if err != nil {
-		return custom_error.NewInternalServerError(err)
-	}
-
-	return nil
+	return u.todoRepository.Create(todo)
 }

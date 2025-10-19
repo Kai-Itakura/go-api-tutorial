@@ -1,23 +1,28 @@
 package domain
 
 import (
+	"errors"
 	"fmt"
 	"time"
+
+	custom_error "github.com/kai-itakura/go-react-tutorial/internal/shared/error"
 )
 
 type Todo struct {
-	ID          int       `json:"id"`
-	Title       string    `json:"title"`
-	Description string    `json:"description"`
-	Completed   bool      `json:"completed"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	ID          int
+	Title       string
+	Description string
+	Completed   bool
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
 }
 
 type TodoRepository interface {
-	Create(todo *Todo) error
-	GetAll() ([]*Todo, error)
-	Delete(id string) error
+	Create(todo *Todo) *custom_error.DomainError
+	Get(id string) (*Todo, *custom_error.DomainError)
+	GetAll() ([]*Todo, *custom_error.DomainError)
+	Update(todo *Todo) *custom_error.DomainError
+	Delete(id string) *custom_error.DomainError
 }
 
 func NewTodo(title, description string) (*Todo, error) {
@@ -30,4 +35,15 @@ func NewTodo(title, description string) (*Todo, error) {
 		Description: description,
 		Completed:   false,
 	}, nil
+}
+
+func (t *Todo) Update(title string, description string, completed bool) *custom_error.DomainError {
+	if title == "" {
+		return custom_error.NewBadRequestError(errors.New("error: title must least 1 character"))
+	}
+
+	t.Title = title
+	t.Description = description
+	t.Completed = completed
+	return nil
 }

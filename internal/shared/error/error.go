@@ -12,6 +12,13 @@ func NewBadRequestError(e error) *DomainError {
 	}
 }
 
+func NewNotFoundError(e error) *DomainError {
+	return &DomainError{
+		Message: e.Error(),
+		Status:  404,
+	}
+}
+
 func NewInternalServerError(e error) *DomainError {
 	return &DomainError{
 		Message: e.Error(),
