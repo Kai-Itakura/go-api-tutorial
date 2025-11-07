@@ -9,13 +9,14 @@ import (
 
 type todoHandler struct {
 	createTodoUseCase  *use_case.CreateTodoUseCase
+	getTodoUseCase     *use_case.GetTodoUseCase
 	getAllTodosUseCase *use_case.GetAllTodosUseCase
 	UpdateTodoUseCase  *use_case.UpdateTodoUseCase
 	DeleteTodoUseCase  *use_case.DeleteTodoUseCase
 }
 
-func NewTodoHandler(createTodoUseCase *use_case.CreateTodoUseCase, getAllTodosUseCase *use_case.GetAllTodosUseCase, updateTodoUseCase *use_case.UpdateTodoUseCase, deleteTodoUseCase *use_case.DeleteTodoUseCase) *todoHandler {
-	return &todoHandler{createTodoUseCase, getAllTodosUseCase, updateTodoUseCase, deleteTodoUseCase}
+func NewTodoHandler(createTodoUseCase *use_case.CreateTodoUseCase, getTodoUseCase *use_case.GetTodoUseCase, getAllTodosUseCase *use_case.GetAllTodosUseCase, updateTodoUseCase *use_case.UpdateTodoUseCase, deleteTodoUseCase *use_case.DeleteTodoUseCase) *todoHandler {
+	return &todoHandler{createTodoUseCase, getTodoUseCase, getAllTodosUseCase, updateTodoUseCase, deleteTodoUseCase}
 }
 
 func (t *todoHandler) SetupRoutes(app *fiber.App) {
@@ -23,6 +24,7 @@ func (t *todoHandler) SetupRoutes(app *fiber.App) {
 
 	todoGroup.Post("/", t.createTodo)
 	todoGroup.Get("/", t.getAllTodos)
+	todoGroup.Get("/:id", t.getTodo)
 	todoGroup.Patch("/:id", t.updateTodo)
 	todoGroup.Delete("/:id", t.deleteTodo)
 }
@@ -45,6 +47,18 @@ func (t *todoHandler) createTodo(c *fiber.Ctx) error {
 	return c.SendStatus(fiber.StatusCreated)
 }
 
+func (t *todoHandler) getTodo(c *fiber.Ctx) error {
+	id := c.Params("id")
+	todo, err := t.getTodoUseCase.Exec(id)
+	if err != nil {
+		return c.Status(err.Status).JSON(fiber.Map{
+			"message": err.Message,
+		})
+	}
+	result := interfaces.ToResponse(todo.ID, todo.Title, todo.Description, todo.Completed, todo.CreatedAt, todo.UpdatedAt)
+	return c.Status(fiber.StatusOK).JSON(result)
+}
+
 func (t *todoHandler) getAllTodos(c *fiber.Ctx) error {
 	todos, err := t.getAllTodosUseCase.Exec()
 	if err != nil {
@@ -55,7 +69,7 @@ func (t *todoHandler) getAllTodos(c *fiber.Ctx) error {
 
 	var result []*interfaces.GetTodoResponse
 	for _, todo := range todos {
-		dto := interfaces.ToResponse(todo.ID, todo.Title, todo.Description, todo.CreatedAt, todo.UpdatedAt)
+		dto := interfaces.ToResponse(todo.ID, todo.Title, todo.Description, todo.Completed, todo.CreatedAt, todo.UpdatedAt)
 		result = append(result, dto)
 	}
 	return c.Status(fiber.StatusOK).JSON(result)
